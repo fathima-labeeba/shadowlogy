@@ -16,6 +16,34 @@ export const roleValidator = v.union(
 );
 export type Role = Infer<typeof roleValidator>;
 
+// Mood options for shadow readings
+export const MOODS = {
+  HAPPY: "happy",
+  SAD: "sad",
+  ANGRY: "angry",
+  CALM: "calm",
+  EXCITED: "excited",
+  ANXIOUS: "anxious",
+  CONFUSED: "confused",
+  DREAMY: "dreamy",
+  MYSTERIOUS: "mysterious",
+  PLAYFUL: "playful",
+} as const;
+
+export const moodValidator = v.union(
+  v.literal(MOODS.HAPPY),
+  v.literal(MOODS.SAD),
+  v.literal(MOODS.ANGRY),
+  v.literal(MOODS.CALM),
+  v.literal(MOODS.EXCITED),
+  v.literal(MOODS.ANXIOUS),
+  v.literal(MOODS.CONFUSED),
+  v.literal(MOODS.DREAMY),
+  v.literal(MOODS.MYSTERIOUS),
+  v.literal(MOODS.PLAYFUL),
+);
+export type Mood = Infer<typeof moodValidator>;
+
 const schema = defineSchema(
   {
     // default auth tables using convex auth.
@@ -32,12 +60,14 @@ const schema = defineSchema(
       role: v.optional(roleValidator), // role of the user. do not remove
     }).index("email", ["email"]), // index for the email. do not remove or modify
 
-    // add other tables here
-
-    // tableName: defineTable({
-    //   ...
-    //   // table fields
-    // }).index("by_field", ["field"])
+    // Shadow readings table
+    shadowReadings: defineTable({
+      userId: v.id("users"),
+      shadowImageId: v.id("_storage"), // Reference to uploaded shadow image
+      mood: moodValidator,
+      insight: v.string(), // The generated psychological insight
+      title: v.string(), // Catchy title for the reading
+    }).index("by_user", ["userId"]),
   },
   {
     schemaValidation: false,
