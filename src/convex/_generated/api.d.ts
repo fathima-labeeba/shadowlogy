@@ -18,8 +18,6 @@ import type * as auth from "../auth.js";
 import type * as fileUpload from "../fileUpload.js";
 import type * as http from "../http.js";
 import type * as shadowReadings from "../shadowReadings.js";
-import type * as testData from "../testData.js";
-import type * as users from "../users.js";
 
 /**
  * A utility for referencing Convex functions in your app's API.
@@ -35,8 +33,6 @@ declare const fullApi: ApiFromModules<{
   fileUpload: typeof fileUpload;
   http: typeof http;
   shadowReadings: typeof shadowReadings;
-  testData: typeof testData;
-  users: typeof users;
 }>;
 export declare const api: FilterApi<
   typeof fullApi,

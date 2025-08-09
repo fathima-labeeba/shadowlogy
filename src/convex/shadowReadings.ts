@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { getCurrentUser } from "./users";
 import { moodValidator } from "./schema";
 
 // Generate a fun psychological insight based on mood
@@ -118,17 +117,13 @@ export const createShadowReading = mutation({
   args: {
     shadowImageId: v.id("_storage"),
     mood: moodValidator,
+    sessionId: v.string(), // Anonymous session ID
   },
   handler: async (ctx, args) => {
-    const user = await getCurrentUser(ctx);
-    if (!user) {
-      throw new Error("User must be authenticated to create shadow reading");
-    }
-
     const { title, insight } = generateInsight(args.mood);
 
     const readingId = await ctx.db.insert("shadowReadings", {
-      userId: user._id,
+      sessionId: args.sessionId,
       shadowImageId: args.shadowImageId,
       mood: args.mood,
       insight,
@@ -139,18 +134,17 @@ export const createShadowReading = mutation({
   },
 });
 
-// Get all shadow readings for the current user
+// Get all shadow readings for the current session
 export const getUserShadowReadings = query({
-  args: {},
-  handler: async (ctx) => {
-    const user = await getCurrentUser(ctx);
-    if (!user) {
+  args: { sessionId: v.string() }, // Anonymous session ID
+  handler: async (ctx, args) => {
+    if (!args.sessionId) {
       return [];
     }
 
     const readings = await ctx.db
       .query("shadowReadings")
-      .withIndex("by_user", (q) => q.eq("userId", user._id))
+      .withIndex("by_session", (q) => q.eq("sessionId", args.sessionId))
       .order("desc")
       .collect();
 
@@ -171,15 +165,15 @@ export const getUserShadowReadings = query({
 
 // Get a specific shadow reading
 export const getShadowReading = query({
-  args: { readingId: v.id("shadowReadings") },
+  args: { readingId: v.id("shadowReadings"), sessionId: v.string() },
   handler: async (ctx, args) => {
-    const user = await getCurrentUser(ctx);
-    if (!user) {
+    if (!args.sessionId) {
       return null;
     }
 
     const reading = await ctx.db.get(args.readingId);
-    if (!reading || reading.userId !== user._id) {
+    if (!reading || reading.sessionId !== args.sessionId) {
+      // Ensure user can only access their own readings
       return null;
     }
 

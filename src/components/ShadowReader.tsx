@@ -8,8 +8,10 @@ import { Camera, Sparkles, Upload } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
+import { useSession } from "@/hooks/useSession";
 
 export function ShadowReader() {
+  const { sessionId } = useSession();
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [selectedMood, setSelectedMood] = useState<string>("");
   const [isUploading, setIsUploading] = useState(false);
@@ -58,6 +60,10 @@ export function ShadowReader() {
       toast.error("Please select an image and mood first!");
       return;
     }
+    if (!sessionId) {
+      toast.error("Session not found. Please refresh the page.");
+      return;
+    }
 
     setIsUploading(true);
     setIsGenerating(true);
@@ -82,6 +88,7 @@ export function ShadowReader() {
       await createShadowReading({
         shadowImageId: storageId,
         mood: selectedMood as any,
+        sessionId: sessionId,
       });
 
       // Simulate processing time for dramatic effect

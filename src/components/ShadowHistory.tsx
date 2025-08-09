@@ -3,9 +3,14 @@ import { api } from "@/convex/_generated/api";
 import { motion } from "framer-motion";
 import { History, Sparkles } from "lucide-react";
 import { useQuery } from "convex/react";
+import { useSession } from "@/hooks/useSession";
 
 export function ShadowHistory() {
-  const readings = useQuery(api.shadowReadings.getUserShadowReadings);
+  const { sessionId } = useSession();
+  const readings = useQuery(
+    api.shadowReadings.getUserShadowReadings,
+    sessionId ? { sessionId } : "skip"
+  );
 
   const moodEmojis = {
     happy: "😊",

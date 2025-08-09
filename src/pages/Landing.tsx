@@ -20,18 +20,9 @@ export default function Landing() {
             </div>
             <span className="text-2xl font-black tracking-tight">SHADOWLOGY</span>
           </div>
-          <AuthButton 
-            trigger={
-              <Button className="neo-brutal-sm bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
-                GET STARTED
-              </Button>
-            }
-            dashboardTrigger={
-              <Button className="neo-brutal-sm bg-primary hover:bg-primary/90 text-primary-foreground font-bold">
-                DASHBOARD
-              </Button>
-            }
-          />
+          <Button className="neo-brutal-sm bg-accent hover:bg-accent/90 text-accent-foreground font-bold">
+            <a href="/dashboard">GET STARTED</a>
+          </Button>
         </div>
       </motion.nav>
 
@@ -80,13 +71,9 @@ export default function Landing() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.8 }}
           >
-            <AuthButton 
-              trigger={
-                <Button size="lg" className="neo-brutal bg-primary hover:bg-primary/90 text-primary-foreground font-black text-lg px-12 py-6">
-                  READ MY SHADOW
-                </Button>
-              }
-            />
+            <Button size="lg" className="neo-brutal bg-primary hover:bg-primary/90 text-primary-foreground font-black text-lg px-12 py-6">
+              <a href="/dashboard">READ MY SHADOW</a>
+            </Button>
           </motion.div>
         </div>
       </motion.section>
